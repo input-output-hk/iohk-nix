@@ -6,15 +6,15 @@
   ##### Locations #####
 
   ByronGenesisFile = ./leios + "/byron-genesis.json";
-  ByronGenesisHash = "3cbc289e3855d93a54877d5106743e1a77cdee3aaed675e62f19c2a373d698a2";
+  ByronGenesisHash = "10d7ef74da351f6cd10fe0ecc9ba1f47bcc8090546554dc0c6f8b0f21c53dd4a";
   ConwayGenesisFile = ./leios + "/conway-genesis.json";
-  ConwayGenesisHash = "7e237f0c935539f5571297e3171946dd83929719496cbf51d0dab814a47ae0de";
+  ConwayGenesisHash = "4eed0a59ce416b2312635588806088fe088d79046b24da37b3e8bd6d9e63c1f1";
   ShelleyGenesisFile = ./leios + "/shelley-genesis.json";
-  ShelleyGenesisHash = "d1b19e006c1198fb7ac9d53073c1a9f77acb1a9474c92310006ae4418290cda3";
+  ShelleyGenesisHash = "a0aac062aed85247f04533125d9863e8a1d6c919626b4c8689cde7ca9363a79b";
   AlonzoGenesisFile = ./leios + "/alonzo-genesis.json";
   AlonzoGenesisHash = "a0f11e3609a551b5f6cb8feeeea30cb5b70839ec9dffcd726a5323a1e3f3b12a";
   DijkstraGenesisFile = ./leios + "/dijkstra-genesis.json";
-  DijkstraGenesisHash = "868a465b7115ae653ec532f46eca1a31a89211a96e810d78f82d6e60e3cdca87";
+  DijkstraGenesisHash = "62db904f6b629c4958faf8b322e25a273b2da0a176f351924437af7e9f141f23";
 
   ### Core protocol parameters #####
 
@@ -32,7 +32,7 @@
   TestMaryHardForkAtEpoch = 0;
   TestBabbageHardForkAtEpoch = 0;
   TestConwayHardForkAtEpoch = 0;
-  TestDijkstraHardForkAtEpoch = 0;
+  # TestDijkstraHardForkAtEpoch = 0;
 
   # The consensus mode.  If set to "GenesisMode", a path to a peer snapshot
   # file will need to be declared in the p2p topology file under key
@@ -83,40 +83,28 @@
       severity = "Notice";
     };
 
+    "ChainDB.AddBlockEvent.AddedToCurrentChain" = {
+      detail = "DDetailed";
+    };
+
+    "ChainDB.AddBlockEvent.SwitchedToAFork" = {
+      detail = "DDetailed";
+    };
+
     "Consensus.LeiosKernel" = {
       severity = "Debug";
-      maxFrequency = 0;
     };
 
     "Consensus.LeiosPeer" = {
       severity = "Debug";
-      maxFrequency = 0;
     };
 
     "LeiosFetch.Remote" = {
-      severity = "Debug";
-      maxFrequency = 0;
+      severity = "Notice";
     };
 
     "LeiosNotify.Remote" = {
-      severity = "Debug";
-      maxFrequency = 0;
-    };
-
-    "LeiosNotify.Remote.Receive.RequestNext" = {
-      severity = "Silence";
-    };
-
-    "LeiosNotify.Remote.Receive.Votes" = {
-      severity = "Silence";
-    };
-
-    "LeiosNotify.Remote.Send.RequestNext" = {
-      severity = "Silence";
-    };
-
-    "LeiosNotify.Remote.Send.Votes" = {
-      severity = "Silence";
+      severity = "Notice";
     };
   };
 
@@ -136,19 +124,9 @@
   # scale.
   LeiosAdaptiveEndorsements.Enabled = true;
 
-  # Minimum lead above the immutable tip, in slots, for relaying EB offers.
-  # W42 defaults to 3600, which suppresses fresh offers on this short-horizon
-  # network (k = 108, activeSlotsCoeff = 0.05, one-second slots). Keep a
-  # 20-minute buffer while allowing room for chain-density fluctuations.
-  LeiosMinOfferLead = 1200;
-
-  LeiosDbConfig = {
-    # Can be "InMemory" or "SQLite", with the default being "SQLite".
-    # As of w38a:
-    #   leios.imm.db follows --database-path or --immutable-database-path
-    #   leios.vol.db follows --database-path or --volatile-database-path
-    Backend = "SQLite";
-  };
+  # How many slots ahead to prepare a block, 1 by default, 0 turns it off.
+  # Producers of full endorser blocks may want more.
+  PreparedForgingLeadSlots = 1;
 
   # Prefer Tx submission logic v2 for leios
   TxSubmissionLogicVersion = "TxSubmissionLogicV2";
