@@ -29,7 +29,7 @@ in final: prev: with final; with lib; {
 
   rewriteStatic = _: p: if (pkgs.stdenv.hostPlatform.isDarwin) then
     pkgs.runCommandCC p.name {
-      nativeBuildInputs = [ pkgs.haskellBuildUtils pkgs.buildPackages.binutils pkgs.buildPackages.nix ];
+      nativeBuildInputs = [ pkgs.haskellBuildUtils pkgs.buildPackages.binutils ];
     } ''
       cp -R ${p} $out
       chmod -R +w $out
