@@ -2,13 +2,13 @@
   "NetworkMagic": 6,
   "NodeToClientVersion": 23,
   "Point": {
-    "blockPointHash": "458353752502d1c38536723f56f48c720bd202becbd4ecd63608f3235ef6ac39",
-    "blockPointSlot": 406682
+    "blockPointHash": "ae3fa8b57dab7db5317759da467577ad764c2e1462afdef0c702fcd207aa0f0f",
+    "blockPointSlot": 4980929
   },
   "bigLedgerPools": [
     {
-      "accumulatedStake": 0.40594059405940597,
-      "relativeStake": 0.40594059405940597,
+      "accumulatedStake": 0.19884501268855695,
+      "relativeStake": 0.19884501268855695,
       "relays": [
         {
           "address": "dijkstra-node.play.dev.cardano.org",
@@ -17,8 +17,8 @@
       ]
     },
     {
-      "accumulatedStake": 0.7029702970297029,
-      "relativeStake": 0.297029702970297,
+      "accumulatedStake": 0.34090604914479133,
+      "relativeStake": 0.14206103645623439,
       "relays": [
         {
           "address": "dijkstra-node.play.dev.cardano.org",
@@ -27,12 +27,114 @@
       ]
     },
     {
-      "accumulatedStake": 1,
-      "relativeStake": 0.297029702970297,
+      "accumulatedStake": 0.4829579478309019,
+      "relativeStake": 0.14205189868611054,
       "relays": [
         {
           "address": "dijkstra-node.play.dev.cardano.org",
           "port": 3001
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.5306510243519451,
+      "relativeStake": 0.047693076521043216,
+      "relays": [
+        {
+          "address": "95.216.188.94",
+          "port": 6000
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.578282811368755,
+      "relativeStake": 0.04763178701680992,
+      "relays": [
+        {
+          "address": "6.118.170.142",
+          "port": 3011
+        },
+        {
+          "address": "34.21.229.138",
+          "port": 3011
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.6257584187512623,
+      "relativeStake": 0.04747560738250721,
+      "relays": [
+        {
+          "address": "testicles.kiwipool.org",
+          "port": 9750
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.6731821543667137,
+      "relativeStake": 0.04742373561545152,
+      "relays": [
+        {
+          "address": "74.122.122.121",
+          "port": 6500
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.720537630449033,
+      "relativeStake": 0.047355476082319214,
+      "relays": [
+        {
+          "address": "153.64.127.142",
+          "port": 3011
+        },
+        {
+          "address": "34.21.229.138",
+          "port": 3011
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.7678040523781086,
+      "relativeStake": 0.04726642192907557,
+      "relays": [
+        {
+          "address": "173.67.34.68",
+          "port": 3020
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.8146912764540271,
+      "relativeStake": 0.046887224075918554,
+      "relays": [
+        {
+          "address": "test.stakepool.at",
+          "port": 4001
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.8613742151921233,
+      "relativeStake": 0.04668293873809626,
+      "relays": [
+        {
+          "address": "relay1.dijkstra.blinklabs.cloud",
+          "port": 3001
+        },
+        {
+          "address": "relay2.dijkstra.blinklabs.cloud",
+          "port": 3001
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.9079249212997428,
+      "relativeStake": 0.04655070610761948,
+      "relays": [
+        {
+          "address": "104.197.53.67",
+          "port": 6002
         }
       ]
     }
