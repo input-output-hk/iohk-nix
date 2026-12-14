@@ -373,13 +373,9 @@ let
             MinNodeVersion = "11.3.0.164-rc-2026w49";
           };
 
-          # `LeiosDbConfig` is a prototype key the cardano-config schema does not
-          # carry, so cardano-config keeps it outside every section and ignores it.
-          # An enveloped config skips POM, which is the only parser that reads the
-          # key, so the published config would silently drop the Leios database
-          # layout and the node would fall back to its default.  Repointing a
-          # populated node is not recoverable, so this stays legacy until the
-          # cardano-config adapter carries the Leios keys.
+          # W49 reads the prototype keys in allowedConfigKeysFor.leios through
+          # POM. Keep the flat config until the cardano-config adapter supports
+          # those keys, as an enveloped config skips POM.
           configFormat = "legacy";
 
           useLedgerAfterSlot = 1000;
@@ -558,8 +554,7 @@ let
     leios = [
       "EgressBudgetMbps"
       "LeiosAdaptiveEndorsements"
-      "LeiosDbConfig"
-      "LeiosMinOfferLead"
+      "PreparedForgingLeadSlots"
     ];
   };
 
