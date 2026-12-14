@@ -268,7 +268,7 @@ let
           edgePort = 3001;
           confKey = "mainnet_full";
           networkConfig = import ./mainnet-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 200620811;
+          useLedgerAfterSlot = 205372845;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -297,7 +297,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./preprod-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 136598413;
+          useLedgerAfterSlot = 141350402;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -326,7 +326,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./preview-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 125712163;
+          useLedgerAfterSlot = 130550434;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -348,7 +348,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./dijkstra-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 259200;
+          useLedgerAfterSlot = 4924832;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -400,7 +400,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./sanchonet-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 105580745;
+          useLedgerAfterSlot = 110419201;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
