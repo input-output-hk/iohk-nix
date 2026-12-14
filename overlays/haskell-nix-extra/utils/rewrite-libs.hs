@@ -15,7 +15,8 @@
 
 module Main where
 
-import           System.Directory (copyFile, getPermissions, setOwnerWritable, setPermissions)
+import           Control.Monad (unless)
+import           System.Directory (copyFile, doesFileExist, getPermissions, setOwnerWritable, setPermissions)
 import           Text.Megaparsec (Parsec, eof, manyTill, parse, someTill)
 import           Text.Megaparsec.Char (eol, spaceChar)
 import           Turtle (procStrict, procs)
@@ -78,11 +79,13 @@ patchLib source dir lib
     | otherwise = do
         -- otherwise, copy it to dist and change where it points
         print $ "Bundling " <> lib <> " in " <> source
-        -- substitute store path if they are missing
-        procs "nix-store" ["-r", lib] mempty
+        let libPath = T.unpack lib
+        present <- doesFileExist libPath
+        unless present $
+            die $ "rewrite-libs: missing library " <> libPath <> " referenced by " <> T.unpack source
         procs "install_name_tool" ["-change", lib, "@executable_path/" <> (filename lib), (T.pack dir) <> "/" <> (filename source)] mempty
         let dest = dir <> "/" <> (T.unpack $ filename lib)
-        copyFile (T.unpack lib) dest
+        copyFile libPath dest
         permissions <- getPermissions dest
         setPermissions dest $ setOwnerWritable True permissions
         return $ Just lib
