@@ -3,6 +3,21 @@
 Please read these notes when updating your project's `iohk-nix`
 version. There may have been changes which could break your build.
 
+## 2026-12-14
+  * Refreshed the big ledger peer snapshots for `mainnet`, `preprod`,
+    `preview`, `sanchonet`, `dijkstra` and `leios` at the immutable tip. Each
+    `useLedgerAfterSlot` now points to the first block of the snapshot's
+    epoch. Deploy each topology together with its new peer snapshot.
+
+  * The Dijkstra genesis files for `sanchonet` and `testnet-template` now use
+    `refInputsCostPerMultiAssetByte` in place of `refInputsCostPerMultiAssetPolicy`
+    for node 11.3. The price remains zero. Sanchonet reads this file only
+    when experimental hard forks are enabled.
+
+    The running `dijkstra` network entered the Dijkstra era on node 11.2.x.
+    Its genesis is fixed for the lifetime of that network. The 11.3 respin
+    will use a new genesis.
+
 ## 2026-10-27
   * The ledger snapshot policy is derived from each network's security
     parameter, in the new `cardano-lib/snapshot-policy.nix`, rather than
