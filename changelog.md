@@ -9,6 +9,10 @@ version. There may have been changes which could break your build.
     format 3. Leios keeps its W50 legacy config. Dijkstra temporarily
     publishes a legacy config for 11.2 until the network respins.
 
+  * `mkEnvelope` now follows cardano-config 3 when the same setting is
+    supplied flat and in a section. The section value wins in full, even
+    for object values. The parity check uses a signed Hydra build directly.
+
   * Refreshed the big ledger peer snapshots for `mainnet`, `preprod`,
     `preview`, `sanchonet`, `dijkstra` and `leios` at the immutable tip. Each
     `useLedgerAfterSlot` now points to the first block of the snapshot's

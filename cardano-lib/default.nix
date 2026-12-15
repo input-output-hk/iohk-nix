@@ -582,6 +582,19 @@ let
       ConsensusMode = "PraosMode";
       Configuration.Network.MaxConcurrencyDeadline = 7;
     };
+    section-over-flat = {
+      ConsensusMode = "PraosMode";
+      Consensus.ConsensusMode = "GenesisMode";
+    };
+    section-over-flat-in-envelope.Configuration = {
+      ConsensusMode = "PraosMode";
+      Consensus.ConsensusMode = "GenesisMode";
+    };
+    flat-in-envelope.Configuration.PreparedForging = false;
+    section-over-flat-object = {
+      TraceOptions."".severity = "Debug";
+      HermodTracing.TraceOptions."".detail = "DNormal";
+    };
     v3-options = {
       PreparedForging = false;
       PerasEnabled = true;

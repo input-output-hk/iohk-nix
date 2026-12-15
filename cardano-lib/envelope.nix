@@ -334,7 +334,12 @@ let
   placeKey = body: key:
     let
       value = body.${key};
-      nestAs = section: targetKey: {${section} = {${targetKey} = value;};};
+      # A section owns the whole value, even when it is an object. Drop
+      # its flat duplicate before folding, regardless of key order.
+      nestAs = section: targetKey:
+        optionalAttrs (!(body ? ${section}.${targetKey})) {
+          ${section} = {${targetKey} = value;};
+        };
       nest = section: nestAs section key;
     in
       if elem key tracingObsoleteKeys then {}
@@ -348,35 +353,22 @@ let
   mkEnvelope = nodeConfig:
     let
       renamed = renameLegacy nodeConfig;
-      body = removeAttrs renamed envelopeKeys;
-      regrouped = foldl' (acc: key: recursiveUpdate acc (placeKey body key)) {} (attrNames body);
-
-      # A caller may already write part of the config in envelope shape, which
-      # is where this is all going once POM is dropped.  Keep that body and
-      # regroup the flat siblings into it, rather than dropping it with the
-      # other envelope annotations; the enveloped value wins a collision, as
-      # upstream does.  `renameLegacy` has already recursed through it, so the
-      # renames and the scoped fixups apply at depth either way.
-      #
-      # A `Configuration` naming a file rather than holding one is rejected
-      # here, as upstream rejects a section that does, rather than failing
-      # inside `recursiveUpdate` against a value that is not a set.
-      #
-      # A body written against cardano-config before 2.0.0.0 still names its
-      # sections with the `Config` suffix, so rename them here, at the only
-      # level sections live at, before the regrouped flat keys merge in under
-      # the current names.
+      # Flat keys can occur both inside Configuration and beside it. Merge
+      # first so the inner value wins a duplicate and placeKey sees every
+      # explicit section before regrouping either set of flat keys.
       envelopeBody =
         if !(renamed ? Configuration)
         then {}
         else if isAttrs renamed.Configuration
-        then renameIn sectionRenames renamed.Configuration
+        then renamed.Configuration
         else throw ("cardanoLib: the node config's `Configuration` is a "
           + "${typeOf renamed.Configuration} rather than a configuration object."
           + "  It holds the configuration directly, so copy the contents of the"
           + " file it names in under it.");
 
-      configuration = recursiveUpdate regrouped envelopeBody;
+      siblings = removeAttrs renamed envelopeKeys;
+      body = renameIn sectionRenames (recursiveUpdate siblings envelopeBody);
+      configuration = foldl' (acc: key: recursiveUpdate acc (placeKey body key)) {} (attrNames body);
     in
       {
         "$schema" = schemaUrl;
