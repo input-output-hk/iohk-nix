@@ -347,7 +347,12 @@ let
             }
           ];
           edgePort = 3001;
-          networkConfig = import ./dijkstra-config.nix // minNodeVersion;
+          # The running network needs the 11.2 ledger and cannot use a v3
+          # envelope. Remove both overrides with the 11.3 genesis respin.
+          networkConfig = import ./dijkstra-config.nix // {
+            MinNodeVersion = "11.2.0";
+          };
+          configFormat = "legacy";
           useLedgerAfterSlot = 4924832;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
