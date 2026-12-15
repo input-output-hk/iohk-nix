@@ -4,6 +4,11 @@ Please read these notes when updating your project's `iohk-nix`
 version. There may have been changes which could break your build.
 
 ## 2026-12-14
+  * Mainnet, preprod, preview and Sanchonet now publish cardano-config
+    format 3 with `MinNodeVersion` set to `11.3.0`. Node 11.2 rejects
+    format 3. Leios keeps its W50 legacy config. Dijkstra temporarily
+    publishes a legacy config for 11.2 until the network respins.
+
   * Refreshed the big ledger peer snapshots for `mainnet`, `preprod`,
     `preview`, `sanchonet`, `dijkstra` and `leios` at the immutable tip. Each
     `useLedgerAfterSlot` now points to the first block of the snapshot's

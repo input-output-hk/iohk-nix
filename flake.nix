@@ -22,12 +22,10 @@
     # haskell.nix, hackage.nix, CHaP and iohk-nix itself, none of which belong
     # in this lock.
     #
-    # Pinned to a cardano-config whose schemas match the one the node builds
-    # against, so both sides read the same ones.  The version numbers need not
-    # match; bump when the schemas move, and bump the binary in
-    # ci/cardano-config-parity.nix with it.  By tag, not rev: the parity check
-    # derives the expected binary name from the tag.
-    cardano-config = { url = "github:IntersectMBO/cardano-config/cardano-config-2.2.2.0"; flake = false; };
+    # Keep the schemas aligned with the node and update the Hydra output in
+    # ci/cardano-config-parity.nix with this pin. Use the release tag once
+    # the 11.3 integration version of cardano-config is released.
+    cardano-config = { url = "github:IntersectMBO/cardano-config/3d42f24c42ab9778cb76a64fd7d26587513c18a3"; flake = false; };
   };
 
   outputs = { self, nixpkgs, ... }@inputs: rec {

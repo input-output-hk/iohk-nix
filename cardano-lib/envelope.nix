@@ -2,12 +2,12 @@
 #
 # This mirrors `cardano-config migrate`, so for the configs here the two produce
 # the same output from the same input.  It is not a general equivalence:
-# upstream warns where this drops silently, carries an existing `$schema` and
-# `Version` through where this always stamps its own, and rejects a section that
-# names a file rather than holding one.  See
+# upstream warns where this drops silently, preserves a newer version and
+# keeps a custom `$schema` when the version is unchanged. This always emits
+# the pinned format. Upstream also rejects file-valued sections. See
 # `Cardano.Configuration.File.Migrate` in IntersectMBO/cardano-config.
 #
-# Node 11.2 reads this form: given an envelope it skips its own POM parser and
+# Given an envelope, the node skips its own POM parser and
 # resolves with cardano-config alone.  That also means the envelope inherits
 # cardano-config's adapter gaps, so not every environment can use it; see
 # `configFormat` in default.nix.
@@ -309,7 +309,7 @@ let
   # Schema.hs.  The schema only constrains it to `minimum: 1`, so read it from
   # the source; `mkConfigDrift` in default.nix fails the build if this and the
   # pin disagree.
-  formatVersion = 2;
+  formatVersion = 3;
 
   # The annotation `migrate` stamps.  Emitting it is what makes a config
   # canonical: cardano-config warns `MigratedToCurrentFormat` whenever migrate

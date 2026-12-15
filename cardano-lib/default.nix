@@ -166,21 +166,10 @@ let
         relays: [[{ host: ${relay} }]]
     '';
 
-  # Changes to minimum required node version typically occur with changes to
-  # genesis files across all networks at once.  This defn will be applied to
-  # all networks by default but can be overridden on a per network basis below
-  # as needed.
-  #
-  # Min is currently 11.2.0 for the node 11.2 config series.  Node 11.2 adopts
-  # cardano-config as a second config parser alongside its own, resolving with
-  # both and warning on divergence.  Config keys it treats as removed are no
-  # longer emitted here so those warnings stay quiet.
-  #
-  # The keys dropped so far are inert on 11.1 as well, so this bump is ahead of
-  # a hard incompatibility.  Revisit the wording once the 11.2 config shape
-  # changes land.
+  # Node 11.2 rejects format 3 envelopes. Networks on a separate node
+  # release, such as the Leios prototype, set their own minimum below.
   minNodeVersion = {
-    MinNodeVersion = "11.2.0";
+    MinNodeVersion = "11.3.0";
   };
 
   environments =
@@ -192,9 +181,7 @@ let
           # default derived configs:
           nodeConfig = recursiveUpdate defaultLogConfig env.networkConfig;
 
-          # The same config in the cardano-config envelope.  Node 11.2 reads
-          # either form: given an envelope it skips its own POM parser and resolves
-          # with cardano-config alone.
+          # The same config in the cardano-config envelope.
           nodeConfigEnveloped = envelope.mkEnvelope environments.${name}.nodeConfig;
 
           # Which dialect `mkConfigHtml` publishes as `<env>-config.json`.  One file
@@ -557,7 +544,6 @@ let
     leios = [
       "EgressBudgetMbps"
       "LeiosAdaptiveEndorsements"
-      "PreparedForging"
     ];
   };
 
@@ -586,9 +572,8 @@ let
   # environment produces.  The nixos service assembles the config it envelopes,
   # so those are the ones that reach `mkEnvelope` without being published here.
   #
-  # Keep `$schema` out of these.  `migrate` carries an existing one through and
-  # `mkEnvelope` always stamps its own, so an input that declares one is a known
-  # divergence rather than a regression.
+  # Omit `$schema` from these fixtures. For the current format, `migrate`
+  # preserves a custom URL while `mkEnvelope` always stamps the upstream URL.
   parityTargets = lintTargets // {
     envelope-shaped = {
       Configuration.Network.MaxConcurrencyDeadline = 7;
@@ -596,6 +581,14 @@ let
     envelope-and-flat = {
       ConsensusMode = "PraosMode";
       Configuration.Network.MaxConcurrencyDeadline = 7;
+    };
+    v3-options = {
+      PreparedForging = false;
+      PerasEnabled = true;
+      AnnouncementAgeLimits = {
+        Send = 30;
+        Receive = 60;
+      };
     };
     old-section-names = {
       Configuration.StorageConfig.LedgerDB.QueryBatchSize = 100000;
@@ -642,10 +635,8 @@ let
   # `Configuration` body were that shape, and both pass a table comparison.
   #
   # `exe` is a cardano-config binary, taken as an argument rather than through
-  # `callPackage` on purpose.  The prebuilt one comes from capkgs as a
-  # content-addressed closure, which needs the `fetch-closure` experimental
-  # feature, so the caller decides whether to pay that.  Nothing in cardanoLib
-  # mentions capkgs, and an overlay consumer cannot reach it.
+  # `callPackage` on purpose. Only the CI caller needs the experimental
+  # fetch-closure feature to retrieve the signed Hydra build.
   mkConfigParity =
     exe: targets:
     let
@@ -658,7 +649,7 @@ let
 
       passed = writeText "cardano-config-parity.json" (toJSON {
         checked = attrNames targets;
-        against = "cardano-config migrate, from the pinned release";
+        against = "cardano-config migrate, from the pinned revision";
       });
     in
     runCommand "cardano-config-parity"

@@ -5,7 +5,7 @@ name: cardano-config parity
 # pinned `cardano-config migrate`.
 #
 # Here rather than on Hydra because the check needs a prebuilt cardano-config
-# binary, which is a content-addressed closure and so needs the `fetch-closure`
+# binary from the signed Hydra cache. Fetching it uses the `fetch-closure`
 # experimental feature. A flake output carrying that would fail `nix flake
 # check` for every consumer without the feature, so the job is built by path
 # and the feature is enabled in the installer step, alongside the substituters.
