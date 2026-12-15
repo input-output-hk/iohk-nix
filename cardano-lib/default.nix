@@ -370,12 +370,11 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./leios-config.nix // {
-            MinNodeVersion = "11.3.0.164-rc-2026w49";
+            MinNodeVersion = "11.3.0.164-rc-2026w50";
           };
 
-          # W49 reads the prototype keys in allowedConfigKeysFor.leios through
-          # POM. Keep the flat config until the cardano-config adapter supports
-          # those keys, as an enveloped config skips POM.
+          # W50 still needs POM for EgressBudgetMbps. The cardano-config
+          # adapter leaves it unset, and an enveloped config skips POM.
           configFormat = "legacy";
 
           useLedgerAfterSlot = 1000;
@@ -554,7 +553,7 @@ let
     leios = [
       "EgressBudgetMbps"
       "LeiosAdaptiveEndorsements"
-      "PreparedForgingLeadSlots"
+      "PreparedForging"
     ];
   };
 
