@@ -118,6 +118,12 @@
     "LeiosNotify.Remote" = {
       severity = "Notice";
     };
+
+    # Enables the Diffusion dashboard's peer announcement relay rate and
+    # per-EB fan-in panels.
+    "LeiosNotify.Remote.Receive.BlockAnnouncement" = {
+      severity = "Debug";
+    };
   };
 
   # Leios network configuration customizations
