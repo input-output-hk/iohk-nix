@@ -7,17 +7,16 @@
   # https://ci.iog.io/jobset/IntersectMBO-cardano-config/main and copy the
   # out path of x86_64-linux.packages.cardano-config-exe. Multiple commits
   # can share a version number before a release.
-  # https://ci.iog.io/build/66933
-  hydraRev = "3d42f24c42ab9778cb76a64fd7d26587513c18a3";
+  # https://ci.iog.io/build/140952
+  hydraRev = "289a06f1b4846bb32469693a21ef503addbf1f2b";
   cardanoConfigExe = builtins.fetchClosure {
     fromStore = "https://cache.iog.io";
-    fromPath = /nix/store/lzsw40fyy76gr4d9ka09ph6fzxzvkndg-cardano-config-exe-cardano-config-3.0.0.0;
+    fromPath = /nix/store/8vlh1cy1ww4cvw39k820d2g6yasj1vra-cardano-config-exe-cardano-config-3.0.0.1;
     inputAddressed = true;
   };
 
   source = (builtins.fromJSON (builtins.readFile ../flake.lock)).nodes."cardano-config";
-  # Until the release tag exists, check the development build's version too.
-  sourceTag = source.original.ref or "cardano-config-3.0.0.0";
+  sourceTag = source.original.ref;
   exeName = builtins.substring 33 (-1) (baseNameOf cardanoConfigExe);
 in
   assert source.locked.rev == hydraRev

@@ -3,6 +3,11 @@
 Please read these notes when updating your project's `iohk-nix`
 version. There may have been changes which could break your build.
 
+## 2026-12-17
+  * `mkEnvelope` now migrates the legacy `LeiosAnnouncementAgeLimits` key
+    to `Configuration.Leios.AnnouncementAgeLimits`, matching cardano-config
+    3.0.0.1. The published configurations remain unchanged.
+
 ## 2026-12-14
   * Mainnet, preprod, preview and Sanchonet now publish cardano-config
     format 3 with `MinNodeVersion` set to `11.3.0`. Node 11.2 rejects

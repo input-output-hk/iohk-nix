@@ -23,9 +23,8 @@
     # in this lock.
     #
     # Keep the schemas aligned with the node and update the Hydra output in
-    # ci/cardano-config-parity.nix with this pin. Use the release tag once
-    # the 11.3 integration version of cardano-config is released.
-    cardano-config = { url = "github:IntersectMBO/cardano-config/3d42f24c42ab9778cb76a64fd7d26587513c18a3"; flake = false; };
+    # ci/cardano-config-parity.nix with this release tag.
+    cardano-config = { url = "github:IntersectMBO/cardano-config/cardano-config-3.0.0.1"; flake = false; };
   };
 
   outputs = { self, nixpkgs, ... }@inputs: rec {

@@ -603,6 +603,12 @@ let
         Receive = 60;
       };
     };
+    legacy-leios-announcement-age-limits = {
+      LeiosAnnouncementAgeLimits = {
+        Send = 300;
+        Receive = 600;
+      };
+    };
     old-section-names = {
       Configuration.StorageConfig.LedgerDB.QueryBatchSize = 100000;
     };

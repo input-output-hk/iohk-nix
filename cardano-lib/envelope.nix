@@ -134,6 +134,7 @@ let
   # by the `TargetNumberOf*` entries.
   renamedKeys = {
     EnableRpc = "EnableGrpc";
+    LeiosAnnouncementAgeLimits = "AnnouncementAgeLimits";
     MempoolCapacityBytesOverride = "CapacityBytesOverride";
     RpcSocketPath = "GrpcSocketPath";
     RpcListenAddress = "GrpcListenAddress";
