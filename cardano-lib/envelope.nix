@@ -149,6 +149,13 @@ let
     TargetNumberOfKnownBigLedgerPeers = "DeadlineTargetNumberOfKnownBigLedgerPeers";
     TargetNumberOfEstablishedBigLedgerPeers = "DeadlineTargetNumberOfEstablishedBigLedgerPeers";
     TargetNumberOfActiveBigLedgerPeers = "DeadlineTargetNumberOfActiveBigLedgerPeers";
+    TxSubmissionLogicVersion = "TxSubmissionLogic";
+  };
+
+  # POM writes these beside TxSubmissionLogicVersion. Only V2 uses them.
+  txSubmissionSettingKeys = {
+    TxSubmissionMaxUnacknowledgedTxIds = "MaxUnacknowledgedTxIds";
+    TxSubmissionMaxTxIdsToRequest = "MaxTxIdsToRequest";
   };
 
   # The generic sub-keys of an `AcceptedConnectionsLimit` object.  Too generic to
@@ -299,7 +306,31 @@ let
     then renameIn acceptedConnectionsLimitKeys value
     else if key == "LedgerDB" && isAttrs value
     then nestBackend (renameSnapshotOptions (nestSnapshotOptions value))
+    else if key == "TxSubmissionLogicVersion" && value == "TxSubmissionLogicV1"
+    then "V1"
+    else if key == "TxSubmissionLogicVersion" && value == "TxSubmissionLogicV2"
+    then {V2 = {};}
     else value;
+
+  # Fold after grouping so settings and logic can come from different levels.
+  # Explicit V2 fields win. V1 (also the default) ignores both settings.
+  # Leave malformed logic untouched for the parser to reject.
+  foldTxSubmissionSettings = configuration:
+    let
+      network = configuration.Network or {};
+      settings = builtins.intersectAttrs txSubmissionSettingKeys network;
+      rest = removeAttrs network (attrNames settings);
+      logic = network.TxSubmissionLogic or null;
+      withNetwork = value: configuration // {Network = value;};
+    in
+      if !isAttrs network || settings == {} then configuration
+      else if !(network ? TxSubmissionLogic) || logic == "V1" then withNetwork rest
+      else if isAttrs (logic.V2 or null) then withNetwork (rest // {
+        TxSubmissionLogic = logic // {
+          V2 = renameIn txSubmissionSettingKeys settings // logic.V2;
+        };
+      })
+      else configuration;
 
   # Envelope annotations, lifted out of the config body.  Since 2.0.0.0 the
   # schema's top level is exactly these, the body having moved under
@@ -310,7 +341,7 @@ let
   # Schema.hs.  The schema only constrains it to `minimum: 1`, so read it from
   # the source; `mkConfigDrift` in default.nix fails the build if this and the
   # pin disagree.
-  formatVersion = 3;
+  formatVersion = 4;
 
   # The annotation `migrate` stamps.  Emitting it is what makes a config
   # canonical: cardano-config warns `MigratedToCurrentFormat` whenever migrate
@@ -348,6 +379,7 @@ let
       # The obsolete Byron software-version name is repurposed as the tracing
       # node name, since nothing else reads it.
       else if key == "ApplicationName" then nestAs "HermodTracing" "TraceOptionNodeName"
+      else if txSubmissionSettingKeys ? ${key} then nest "Network"
       else if propertyToSection ? ${key} then nest propertyToSection.${key}
       else {${key} = value;};
 
@@ -374,7 +406,7 @@ let
       {
         "$schema" = schemaUrl;
         Version = formatVersion;
-        Configuration = configuration;
+        Configuration = foldTxSubmissionSettings configuration;
       }
       # Carried through when present, never invented.  Sits beside `Version`
       # rather than in a section so an SPO sees a too-old node immediately.
@@ -449,6 +481,7 @@ let
     tracingKeys = strings migrateHs "tracingLegacyKeys";
     tracingObsoleteKeys = strings migrateHs "tracingObsoleteKeys";
     renamedKeys = renames migrateHs "renamedFields";
+    txSubmissionSettingKeys = renames migrateHs "txSubmissionSettingKeys";
     acceptedConnectionsLimitKeys = renames migrateHs "acceptedConnectionsLimitFields";
     snapshotRenamedKeys = renames migrateHs "snapshotOptionFields";
     sectionRenames = renames migrateHs "sectionRenames";
@@ -461,14 +494,15 @@ let
   driftPairs = {
     inherit removedKeys tracingKeys tracingObsoleteKeys renamedKeys snapshotRenamedKeys
       snapshotFlatKeys sectionRenames mempoolCapacityOverrideKeys
-      acceptedConnectionsLimitKeys formatVersion;
+      acceptedConnectionsLimitKeys txSubmissionSettingKeys formatVersion;
   };
 
   # Every key cardano-config resolves out of a legacy config.  A key outside this
   # set is either one of `removedKeys`, which migrate silently drops, or an
   # unrecognised key, which it keeps and warns about on every parse.  Both are
   # worth catching, so neither is included here.
-  recognisedKeys = attrNames propertyToSection ++ tracingKeys ++ envelopeKeys;
+  recognisedKeys = attrNames propertyToSection ++ attrNames txSubmissionSettingKeys
+    ++ tracingKeys ++ envelopeKeys;
 
   # Top-level keys of a legacy node config that cardano-config would not resolve.
   # `allowed` carries the ones a caller keeps on purpose.

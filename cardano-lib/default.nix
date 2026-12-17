@@ -166,7 +166,7 @@ let
         relays: [[{ host: ${relay} }]]
     '';
 
-  # Node 11.2 rejects format 3 envelopes. Networks on a separate node
+  # Node 11.2 rejects format 4 envelopes. Networks on a separate node
   # release, such as the Leios prototype, set their own minimum below.
   minNodeVersion = {
     MinNodeVersion = "11.3.0";
@@ -334,7 +334,7 @@ let
             }
           ];
           edgePort = 3001;
-          # The running network needs the 11.2 ledger and cannot use a v3
+          # The running network needs the 11.2 ledger and cannot use a v4
           # envelope. Remove both overrides with the 11.3 genesis respin.
           networkConfig = import ./dijkstra-config.nix // {
             MinNodeVersion = "11.2.0";
@@ -540,10 +540,12 @@ let
 
   # Per environment additions to the above.
   allowedConfigKeysFor = {
-    # The W51 node reads these keys, but our pinned schema lacks them.
+    # The Leios prototype reads two keys missing from the pinned schema
+    # and the flat TxSubmissionLogicVersion that v4 migrates to TxSubmissionLogic.
     leios = [
       "EgressBudgetMbps"
       "LeiosAdaptiveEndorsements"
+      "TxSubmissionLogicVersion"
     ];
   };
 
@@ -608,6 +610,25 @@ let
         Send = 300;
         Receive = 600;
       };
+    };
+    tx-submission-default.TxSubmissionMaxTxIdsToRequest = 12;
+    tx-submission-v1 = {
+      TxSubmissionLogicVersion = "TxSubmissionLogicV1";
+      TxSubmissionMaxUnacknowledgedTxIds = 24;
+    };
+    tx-submission-v2 = {
+      TxSubmissionLogicVersion = "TxSubmissionLogicV2";
+      TxSubmissionMaxUnacknowledgedTxIds = 24;
+      TxSubmissionMaxTxIdsToRequest = 12;
+    };
+    tx-submission-mixed = {
+      TxSubmissionMaxUnacknowledgedTxIds = 24;
+      TxSubmissionMaxTxIdsToRequest = 12;
+      Configuration.Network.TxSubmissionLogic.V2.MaxTxIdsToRequest = 8;
+    };
+    tx-submission-invalid = {
+      TxSubmissionLogicVersion = "Invalid";
+      TxSubmissionMaxTxIdsToRequest = 12;
     };
     old-section-names = {
       Configuration.StorageConfig.LedgerDB.QueryBatchSize = 100000;

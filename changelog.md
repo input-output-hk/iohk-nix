@@ -4,29 +4,38 @@ Please read these notes when updating your project's `iohk-nix`
 version. There may have been changes which could break your build.
 
 ## 2026-12-17
-  * `mkEnvelope` now migrates the legacy `LeiosAnnouncementAgeLimits` key
-    to `Configuration.Leios.AnnouncementAgeLimits`, matching cardano-config
-    3.0.0.1. The published configurations remain unchanged.
-
-## 2026-12-14
   * Mainnet, preprod, preview and Sanchonet now publish cardano-config
-    format 3 with `MinNodeVersion` set to `11.3.0`. Node 11.2 rejects
-    format 3. Leios keeps its W50 legacy config. Dijkstra temporarily
+    format 4 with `MinNodeVersion` set to `11.3.0`. Node 11.2 rejects
+    format 4. Leios keeps its W51 legacy config. Dijkstra temporarily
     publishes a legacy config for 11.2 until the network respins.
 
-  * `mkEnvelope` now follows cardano-config 3 when the same setting is
+  * `mkEnvelope` migrates `TxSubmissionLogicVersion` to
+    `Configuration.Network.TxSubmissionLogic`. When transaction submission
+    logic V2 is selected, both configurable limits are nested under `V2`,
+    with explicitly nested settings taking precedence. Transaction submission
+    logic V1, the default, ignores both limits.
+
+  * `mkEnvelope` now migrates the legacy `LeiosAnnouncementAgeLimits` key
+    to `Configuration.Leios.AnnouncementAgeLimits`.
+
+  * Sanchonet and the testnet template now include all 369 Plutus V4 cost
+    parameters. Deploy the updated Sanchonet Dijkstra genesis and its new
+    hash together. Node 11.3 reads this genesis at startup even with
+    experimental hard forks disabled.
+
+## 2026-12-14
+  * `mkEnvelope` now follows cardano-config when the same setting is
     supplied flat and in a section. The section value wins in full, even
     for object values. The parity check uses a signed Hydra build directly.
 
   * Refreshed the big ledger peer snapshots for `mainnet`, `preprod`,
-    `preview`, `sanchonet`, `dijkstra` and `leios` at the immutable tip. Each
+    `preview`, `sanchonet` and `dijkstra` at the immutable tip. Each
     `useLedgerAfterSlot` now points to the first block of the snapshot's
     epoch. Deploy each topology together with its new peer snapshot.
 
   * The Dijkstra genesis files for `sanchonet` and `testnet-template` now use
     `refInputsCostPerMultiAssetByte` in place of `refInputsCostPerMultiAssetPolicy`
-    for node 11.3. The price remains zero. Sanchonet reads this file only
-    when experimental hard forks are enabled.
+    for node 11.3. The price remains zero.
 
     The running `dijkstra` network entered the Dijkstra era on node 11.2.x.
     Its genesis is fixed for the lifetime of that network. The 11.3 respin
