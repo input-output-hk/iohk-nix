@@ -91,11 +91,19 @@
       detail = "DDetailed";
     };
 
-    "Consensus.LeiosKernel" = {
+    "Leios" = {
+      severity = "Info";
+    };
+
+    "Leios.VoteState.VoteAdded" = {
       severity = "Debug";
     };
 
-    "Consensus.LeiosPeer" = {
+    "LeiosDB" = {
+      severity = "Debug";
+    };
+
+    "LeiosFetch.Client" = {
       severity = "Debug";
     };
 
@@ -103,8 +111,18 @@
       severity = "Notice";
     };
 
+    "LeiosFetch.Server" = {
+      severity = "Debug";
+    };
+
     "LeiosNotify.Remote" = {
       severity = "Notice";
+    };
+
+    # Enables the Diffusion dashboard's peer announcement relay rate and
+    # per-EB fan-in panels.
+    "LeiosNotify.Remote.Receive.BlockAnnouncement" = {
+      severity = "Debug";
     };
   };
 
@@ -119,14 +137,11 @@
   # recent announcements lose their quorum margin. The margin is the stake that
   # voted on any recent announcement minus the quorum threshold, so the
   # controller works the same whether 97% or 80% of the stake votes, with no
-  # target to pick. Each sample is traced as LeiosAdaptiveEb, with the stake
-  # that voted, the stake alive, the margin share and the resulting capacity
-  # scale.
+  # target to pick. W50 does not trace these samples.
   LeiosAdaptiveEndorsements.Enabled = true;
 
-  # How many slots ahead to prepare a block, 1 by default, 0 turns it off.
-  # Producers of full endorser blocks may want more.
-  PreparedForgingLeadSlots = 1;
+  # Prepare blocks one slot ahead. Set to false to disable preparation.
+  PreparedForging = true;
 
   # Prefer Tx submission logic v2 for leios
   TxSubmissionLogicVersion = "TxSubmissionLogicV2";
