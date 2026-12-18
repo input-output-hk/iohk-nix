@@ -6,15 +6,15 @@
   ##### Locations #####
 
   ByronGenesisFile = ./leios + "/byron-genesis.json";
-  ByronGenesisHash = "10d7ef74da351f6cd10fe0ecc9ba1f47bcc8090546554dc0c6f8b0f21c53dd4a";
+  ByronGenesisHash = "b94bef7ee06d12bc00d7cd0de3f456dc112d93d3a5446fbe656feef3d320f011";
   ConwayGenesisFile = ./leios + "/conway-genesis.json";
-  ConwayGenesisHash = "4eed0a59ce416b2312635588806088fe088d79046b24da37b3e8bd6d9e63c1f1";
+  ConwayGenesisHash = "78b7bfd675ae7c9839bc7bd21abd904c4fbbac0dede2cb53eefcdcf280961e6e";
   ShelleyGenesisFile = ./leios + "/shelley-genesis.json";
-  ShelleyGenesisHash = "a0aac062aed85247f04533125d9863e8a1d6c919626b4c8689cde7ca9363a79b";
+  ShelleyGenesisHash = "58871f6880daafd25c786bb39cf837d44ea7f51947684e8740dc1b6cd94a8fec";
   AlonzoGenesisFile = ./leios + "/alonzo-genesis.json";
   AlonzoGenesisHash = "a0f11e3609a551b5f6cb8feeeea30cb5b70839ec9dffcd726a5323a1e3f3b12a";
   DijkstraGenesisFile = ./leios + "/dijkstra-genesis.json";
-  DijkstraGenesisHash = "62db904f6b629c4958faf8b322e25a273b2da0a176f351924437af7e9f141f23";
+  DijkstraGenesisHash = "9b64ab35e5d86db3b367cb30e95fa8833f9392dd3eecd3039da07d8d3e247b7e";
 
   ### Core protocol parameters #####
 
@@ -32,14 +32,17 @@
   TestMaryHardForkAtEpoch = 0;
   TestBabbageHardForkAtEpoch = 0;
   TestConwayHardForkAtEpoch = 0;
-  # TestDijkstraHardForkAtEpoch = 0;
+  TestDijkstraHardForkAtEpoch = 0;
 
   # The consensus mode.  If set to "GenesisMode", a path to a peer snapshot
   # file will need to be declared in the p2p topology file under key
   # `peerSnapshotFile`.  A `CheckpointsFile` and corresponding
   # `CheckpointsFileHash` is not required for leios.
-  # There's a syncing issue with GenesisMode being investigated.
-  ConsensusMode = "PraosMode";
+  ConsensusMode = "GenesisMode";
+
+  # Match Dijkstra's threshold for GenesisMode sync on a small testnet.
+  # The default requires five active big ledger peers.
+  MinBigLedgerPeersForTrustedState = 3;
 
   # Default Ledger Configuration
   # Additional configuration options can be found at:
@@ -137,7 +140,7 @@
   # recent announcements lose their quorum margin. The margin is the stake that
   # voted on any recent announcement minus the quorum threshold, so the
   # controller works the same whether 97% or 80% of the stake votes, with no
-  # target to pick. W50 does not trace these samples.
+  # target to pick.
   LeiosAdaptiveEndorsements.Enabled = true;
 
   # Prepare blocks one slot ahead. Set to false to disable preparation.

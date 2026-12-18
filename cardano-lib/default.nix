@@ -370,11 +370,12 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./leios-config.nix // {
-            MinNodeVersion = "11.3.0.164-rc-2026w50";
+            MinNodeVersion = "11.3.0.164-rc-2026w51";
           };
 
-          # W50 still needs POM for EgressBudgetMbps. The cardano-config
-          # adapter leaves it unset, and an enveloped config skips POM.
+          # The W51 standalone launcher edits top-level TraceOptions.
+          # Its egress and adaptive endorsement settings also need the
+          # prototype's extended schema when using an envelope.
           configFormat = "legacy";
 
           useLedgerAfterSlot = 1000;
@@ -547,9 +548,7 @@ let
 
   # Per environment additions to the above.
   allowedConfigKeysFor = {
-    # Leios prototype keys, ahead of the cardano-config schema.  Allowed because
-    # POM reads them and leios stays on `configFormat = "legacy"` for that
-    # reason, not because cardano-config resolves them.
+    # The W51 node reads these keys, but our pinned schema lacks them.
     leios = [
       "EgressBudgetMbps"
       "LeiosAdaptiveEndorsements"
