@@ -7,11 +7,11 @@
   # https://ci.iog.io/jobset/IntersectMBO-cardano-config/main and copy the
   # out path of x86_64-linux.packages.cardano-config-exe. Multiple commits
   # can share a version number before a release.
-  # https://ci.iog.io/build/179061
-  hydraRev = "2ba6b29eeaa7824f27d2e95f4a40f2565d2ec166";
+  # https://ci.iog.io/build/237121
+  hydraRev = "cb7b7b68f20a961dbc059e48374cf1ee06873937";
   cardanoConfigExe = builtins.fetchClosure {
     fromStore = "https://cache.iog.io";
-    fromPath = /nix/store/bbs603zqmhm0danfnkfx6dg44h1r226i-cardano-config-exe-cardano-config-4.0.0.0;
+    fromPath = /nix/store/25z299q2g7j7cn9zalb0lfi1v6jpmiaf-cardano-config-exe-cardano-config-4.0.0.1;
     inputAddressed = true;
   };
 

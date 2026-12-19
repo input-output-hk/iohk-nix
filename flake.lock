@@ -20,16 +20,16 @@
     "cardano-config": {
       "flake": false,
       "locked": {
-        "lastModified": 1797513965,
-        "narHash": "sha256-iCPun6+tC98WHRO3DEnVvew49WaZ2OORvfXRhREepE8=",
+        "lastModified": 1797705228,
+        "narHash": "sha256-FuIYyKeC3Gp/fS47ubaCMZSG2k6Qsx07qziaAZDSBjM=",
         "owner": "IntersectMBO",
         "repo": "cardano-config",
-        "rev": "2ba6b29eeaa7824f27d2e95f4a40f2565d2ec166",
+        "rev": "cb7b7b68f20a961dbc059e48374cf1ee06873937",
         "type": "github"
       },
       "original": {
         "owner": "IntersectMBO",
-        "ref": "cardano-config-4.0.0.0",
+        "ref": "cardano-config-4.0.0.1",
         "repo": "cardano-config",
         "type": "github"
       }

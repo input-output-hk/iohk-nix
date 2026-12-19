@@ -24,7 +24,7 @@
     #
     # Keep the schemas aligned with the node and update the Hydra output in
     # ci/cardano-config-parity.nix with this release tag.
-    cardano-config = { url = "github:IntersectMBO/cardano-config/cardano-config-4.0.0.0"; flake = false; };
+    cardano-config = { url = "github:IntersectMBO/cardano-config/cardano-config-4.0.0.1"; flake = false; };
   };
 
   outputs = { self, nixpkgs, ... }@inputs: rec {
