@@ -4,7 +4,7 @@
 # the same output from the same input.  It is not a general equivalence:
 # upstream warns where this drops silently, preserves a newer version and
 # keeps a custom `$schema` when the version is unchanged. This always emits
-# the pinned format. Upstream also rejects file-valued sections. See
+# the pinned format. Both require inline component sections. See
 # `Cardano.Configuration.File.Migrate` in IntersectMBO/cardano-config.
 #
 # Given an envelope, the node skips its own POM parser and
@@ -400,7 +400,18 @@ let
           + " file it names in under it.");
 
       siblings = removeAttrs renamed envelopeKeys;
-      body = renameIn sectionRenames (recursiveUpdate siblings envelopeBody);
+      rawBody = recursiveUpdate siblings envelopeBody;
+      # Check both spellings before renaming or nesting flat keys can hide a
+      # file reference. HermodTracing permits a path and is outside sections.
+      nonInlineSections = filter
+        (key: rawBody ? ${key} && !isAttrs rawBody.${key})
+        (sections ++ attrNames sectionRenames);
+      body =
+        if nonInlineSections != [] then
+          throw ("cardanoLib: expected inline configuration objects for "
+            + lib.concatStringsSep ", " nonInlineSections
+            + ". Copy any referenced file contents into their sections.")
+        else renameIn sectionRenames rawBody;
       configuration = foldl' (acc: key: recursiveUpdate acc (placeKey body key)) {} (attrNames body);
     in
       {

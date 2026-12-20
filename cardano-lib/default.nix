@@ -597,6 +597,7 @@ let
       TraceOptions."".severity = "Debug";
       HermodTracing.TraceOptions."".detail = "DNormal";
     };
+    tracing-file.Configuration.HermodTracing = "tracing.json";
     v3-options = {
       PreparedForging = false;
       PerasEnabled = true;
@@ -666,6 +667,20 @@ let
     };
   };
 
+  # Both implementations must reject these before regrouping can overwrite
+  # a file path or a section rename can hide an invalid legacy value.
+  rejectedTargets = {
+    network-file-with-flat-key = {
+      Configuration.Network = "network.json";
+      TxSubmissionLogicVersion = "TxSubmissionLogicV2";
+    };
+    shadowed-network-file = {
+      NetworkConfig = "network.json";
+      Configuration.Network.MaxConcurrencyDeadline = 7;
+    };
+    non-object-storage.Configuration.Storage = false;
+  };
+
   # Run each target through `mkEnvelope` and through the pinned
   # `cardano-config migrate`, and fail on any difference.
   #
@@ -687,8 +702,26 @@ let
         attrNames targets
       );
 
+      rejectionChecks = lib.concatMapStringsSep "\n" (name:
+        let
+          input = rejectedTargets.${name};
+          result = builtins.tryEval (toJSON (envelope.mkEnvelope input));
+          file = writeText "${name}.json" (toJSON input);
+        in
+        if result.success then throw "FAIL ${name}: mkEnvelope accepted an invalid section"
+        else ''
+          if cardano-config migrate "${file}" > /dev/null 2>&1; then
+            echo "FAIL ${name}: cardano-config migrate accepted an invalid section"
+            status=1
+          else
+            echo "ok ${name} (rejected)"
+          fi
+        ''
+      ) (attrNames rejectedTargets);
+
       passed = writeText "cardano-config-parity.json" (toJSON {
         checked = attrNames targets;
+        rejected = attrNames rejectedTargets;
         against = "cardano-config migrate, from the pinned revision";
       });
     in
@@ -729,6 +762,7 @@ let
         }
 
         ${checks}
+        ${rejectionChecks}
 
         if [ "$status" -ne 0 ]; then
           echo
