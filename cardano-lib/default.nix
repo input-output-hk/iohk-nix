@@ -166,21 +166,10 @@ let
         relays: [[{ host: ${relay} }]]
     '';
 
-  # Changes to minimum required node version typically occur with changes to
-  # genesis files across all networks at once.  This defn will be applied to
-  # all networks by default but can be overridden on a per network basis below
-  # as needed.
-  #
-  # Min is currently 11.2.0 for the node 11.2 config series.  Node 11.2 adopts
-  # cardano-config as a second config parser alongside its own, resolving with
-  # both and warning on divergence.  Config keys it treats as removed are no
-  # longer emitted here so those warnings stay quiet.
-  #
-  # The keys dropped so far are inert on 11.1 as well, so this bump is ahead of
-  # a hard incompatibility.  Revisit the wording once the 11.2 config shape
-  # changes land.
+  # Node 11.2 rejects format 4 envelopes. Networks on a separate node
+  # release, such as the Leios prototype, set their own minimum below.
   minNodeVersion = {
-    MinNodeVersion = "11.2.0";
+    MinNodeVersion = "11.3.0";
   };
 
   environments =
@@ -192,9 +181,7 @@ let
           # default derived configs:
           nodeConfig = recursiveUpdate defaultLogConfig env.networkConfig;
 
-          # The same config in the cardano-config envelope.  Node 11.2 reads
-          # either form: given an envelope it skips its own POM parser and resolves
-          # with cardano-config alone.
+          # The same config in the cardano-config envelope.
           nodeConfigEnveloped = envelope.mkEnvelope environments.${name}.nodeConfig;
 
           # Which dialect `mkConfigHtml` publishes as `<env>-config.json`.  One file
@@ -268,7 +255,7 @@ let
           edgePort = 3001;
           confKey = "mainnet_full";
           networkConfig = import ./mainnet-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 200620811;
+          useLedgerAfterSlot = 205372845;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -297,7 +284,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./preprod-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 136598413;
+          useLedgerAfterSlot = 141350402;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -326,7 +313,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./preview-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 125712163;
+          useLedgerAfterSlot = 130550434;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -347,8 +334,13 @@ let
             }
           ];
           edgePort = 3001;
-          networkConfig = import ./dijkstra-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 259200;
+          # The running network needs the 11.2 ledger and cannot use a v4
+          # envelope. Remove both overrides with the 11.3 genesis respin.
+          networkConfig = import ./dijkstra-config.nix // {
+            MinNodeVersion = "11.2.0";
+          };
+          configFormat = "legacy";
+          useLedgerAfterSlot = 4924832;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -400,7 +392,7 @@ let
           ];
           edgePort = 3001;
           networkConfig = import ./sanchonet-config.nix // minNodeVersion;
-          useLedgerAfterSlot = 105580745;
+          useLedgerAfterSlot = 110419201;
           extraDbSyncConfig = {
             enableFutureGenesis = true;
           };
@@ -548,11 +540,12 @@ let
 
   # Per environment additions to the above.
   allowedConfigKeysFor = {
-    # The W51 node reads these keys, but our pinned schema lacks them.
+    # The Leios prototype reads two keys missing from the pinned schema
+    # and the flat TxSubmissionLogicVersion that v4 migrates to TxSubmissionLogic.
     leios = [
       "EgressBudgetMbps"
       "LeiosAdaptiveEndorsements"
-      "PreparedForging"
+      "TxSubmissionLogicVersion"
     ];
   };
 
@@ -581,9 +574,8 @@ let
   # environment produces.  The nixos service assembles the config it envelopes,
   # so those are the ones that reach `mkEnvelope` without being published here.
   #
-  # Keep `$schema` out of these.  `migrate` carries an existing one through and
-  # `mkEnvelope` always stamps its own, so an input that declares one is a known
-  # divergence rather than a regression.
+  # Omit `$schema` from these fixtures. For the current format, `migrate`
+  # preserves a custom URL while `mkEnvelope` always stamps the upstream URL.
   parityTargets = lintTargets // {
     envelope-shaped = {
       Configuration.Network.MaxConcurrencyDeadline = 7;
@@ -591,6 +583,53 @@ let
     envelope-and-flat = {
       ConsensusMode = "PraosMode";
       Configuration.Network.MaxConcurrencyDeadline = 7;
+    };
+    section-over-flat = {
+      ConsensusMode = "PraosMode";
+      Consensus.ConsensusMode = "GenesisMode";
+    };
+    section-over-flat-in-envelope.Configuration = {
+      ConsensusMode = "PraosMode";
+      Consensus.ConsensusMode = "GenesisMode";
+    };
+    flat-in-envelope.Configuration.PreparedForging = false;
+    section-over-flat-object = {
+      TraceOptions."".severity = "Debug";
+      HermodTracing.TraceOptions."".detail = "DNormal";
+    };
+    tracing-file.Configuration.HermodTracing = "tracing.json";
+    v3-options = {
+      PreparedForging = false;
+      PerasEnabled = true;
+      AnnouncementAgeLimits = {
+        Send = 30;
+        Receive = 60;
+      };
+    };
+    legacy-leios-announcement-age-limits = {
+      LeiosAnnouncementAgeLimits = {
+        Send = 300;
+        Receive = 600;
+      };
+    };
+    tx-submission-default.TxSubmissionMaxTxIdsToRequest = 12;
+    tx-submission-v1 = {
+      TxSubmissionLogicVersion = "TxSubmissionLogicV1";
+      TxSubmissionMaxUnacknowledgedTxIds = 24;
+    };
+    tx-submission-v2 = {
+      TxSubmissionLogicVersion = "TxSubmissionLogicV2";
+      TxSubmissionMaxUnacknowledgedTxIds = 24;
+      TxSubmissionMaxTxIdsToRequest = 12;
+    };
+    tx-submission-mixed = {
+      TxSubmissionMaxUnacknowledgedTxIds = 24;
+      TxSubmissionMaxTxIdsToRequest = 12;
+      Configuration.Network.TxSubmissionLogic.V2.MaxTxIdsToRequest = 8;
+    };
+    tx-submission-invalid = {
+      TxSubmissionLogicVersion = "Invalid";
+      TxSubmissionMaxTxIdsToRequest = 12;
     };
     old-section-names = {
       Configuration.StorageConfig.LedgerDB.QueryBatchSize = 100000;
@@ -628,6 +667,20 @@ let
     };
   };
 
+  # Both implementations must reject these before regrouping can overwrite
+  # a file path or a section rename can hide an invalid legacy value.
+  rejectedTargets = {
+    network-file-with-flat-key = {
+      Configuration.Network = "network.json";
+      TxSubmissionLogicVersion = "TxSubmissionLogicV2";
+    };
+    shadowed-network-file = {
+      NetworkConfig = "network.json";
+      Configuration.Network.MaxConcurrencyDeadline = 7;
+    };
+    non-object-storage.Configuration.Storage = false;
+  };
+
   # Run each target through `mkEnvelope` and through the pinned
   # `cardano-config migrate`, and fail on any difference.
   #
@@ -637,10 +690,8 @@ let
   # `Configuration` body were that shape, and both pass a table comparison.
   #
   # `exe` is a cardano-config binary, taken as an argument rather than through
-  # `callPackage` on purpose.  The prebuilt one comes from capkgs as a
-  # content-addressed closure, which needs the `fetch-closure` experimental
-  # feature, so the caller decides whether to pay that.  Nothing in cardanoLib
-  # mentions capkgs, and an overlay consumer cannot reach it.
+  # `callPackage` on purpose. Only the CI caller needs the experimental
+  # fetch-closure feature to retrieve the signed Hydra build.
   mkConfigParity =
     exe: targets:
     let
@@ -651,9 +702,27 @@ let
         attrNames targets
       );
 
+      rejectionChecks = lib.concatMapStringsSep "\n" (name:
+        let
+          input = rejectedTargets.${name};
+          result = builtins.tryEval (toJSON (envelope.mkEnvelope input));
+          file = writeText "${name}.json" (toJSON input);
+        in
+        if result.success then throw "FAIL ${name}: mkEnvelope accepted an invalid section"
+        else ''
+          if cardano-config migrate "${file}" > /dev/null 2>&1; then
+            echo "FAIL ${name}: cardano-config migrate accepted an invalid section"
+            status=1
+          else
+            echo "ok ${name} (rejected)"
+          fi
+        ''
+      ) (attrNames rejectedTargets);
+
       passed = writeText "cardano-config-parity.json" (toJSON {
         checked = attrNames targets;
-        against = "cardano-config migrate, from the pinned release";
+        rejected = attrNames rejectedTargets;
+        against = "cardano-config migrate, from the pinned revision";
       });
     in
     runCommand "cardano-config-parity"
@@ -693,6 +762,7 @@ let
         }
 
         ${checks}
+        ${rejectionChecks}
 
         if [ "$status" -ne 0 ]; then
           echo

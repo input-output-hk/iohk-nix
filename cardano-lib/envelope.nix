@@ -2,12 +2,12 @@
 #
 # This mirrors `cardano-config migrate`, so for the configs here the two produce
 # the same output from the same input.  It is not a general equivalence:
-# upstream warns where this drops silently, carries an existing `$schema` and
-# `Version` through where this always stamps its own, and rejects a section that
-# names a file rather than holding one.  See
+# upstream warns where this drops silently, preserves a newer version and
+# keeps a custom `$schema` when the version is unchanged. This always emits
+# the pinned format. Both require inline component sections. See
 # `Cardano.Configuration.File.Migrate` in IntersectMBO/cardano-config.
 #
-# Node 11.2 reads this form: given an envelope it skips its own POM parser and
+# Given an envelope, the node skips its own POM parser and
 # resolves with cardano-config alone.  That also means the envelope inherits
 # cardano-config's adapter gaps, so not every environment can use it; see
 # `configFormat` in default.nix.
@@ -134,6 +134,7 @@ let
   # by the `TargetNumberOf*` entries.
   renamedKeys = {
     EnableRpc = "EnableGrpc";
+    LeiosAnnouncementAgeLimits = "AnnouncementAgeLimits";
     MempoolCapacityBytesOverride = "CapacityBytesOverride";
     RpcSocketPath = "GrpcSocketPath";
     RpcListenAddress = "GrpcListenAddress";
@@ -148,6 +149,13 @@ let
     TargetNumberOfKnownBigLedgerPeers = "DeadlineTargetNumberOfKnownBigLedgerPeers";
     TargetNumberOfEstablishedBigLedgerPeers = "DeadlineTargetNumberOfEstablishedBigLedgerPeers";
     TargetNumberOfActiveBigLedgerPeers = "DeadlineTargetNumberOfActiveBigLedgerPeers";
+    TxSubmissionLogicVersion = "TxSubmissionLogic";
+  };
+
+  # POM writes these beside TxSubmissionLogicVersion. Only V2 uses them.
+  txSubmissionSettingKeys = {
+    TxSubmissionMaxUnacknowledgedTxIds = "MaxUnacknowledgedTxIds";
+    TxSubmissionMaxTxIdsToRequest = "MaxTxIdsToRequest";
   };
 
   # The generic sub-keys of an `AcceptedConnectionsLimit` object.  Too generic to
@@ -298,7 +306,31 @@ let
     then renameIn acceptedConnectionsLimitKeys value
     else if key == "LedgerDB" && isAttrs value
     then nestBackend (renameSnapshotOptions (nestSnapshotOptions value))
+    else if key == "TxSubmissionLogicVersion" && value == "TxSubmissionLogicV1"
+    then "V1"
+    else if key == "TxSubmissionLogicVersion" && value == "TxSubmissionLogicV2"
+    then {V2 = {};}
     else value;
+
+  # Fold after grouping so settings and logic can come from different levels.
+  # Explicit V2 fields win. V1 (also the default) ignores both settings.
+  # Leave malformed logic untouched for the parser to reject.
+  foldTxSubmissionSettings = configuration:
+    let
+      network = configuration.Network or {};
+      settings = builtins.intersectAttrs txSubmissionSettingKeys network;
+      rest = removeAttrs network (attrNames settings);
+      logic = network.TxSubmissionLogic or null;
+      withNetwork = value: configuration // {Network = value;};
+    in
+      if !isAttrs network || settings == {} then configuration
+      else if !(network ? TxSubmissionLogic) || logic == "V1" then withNetwork rest
+      else if isAttrs (logic.V2 or null) then withNetwork (rest // {
+        TxSubmissionLogic = logic // {
+          V2 = renameIn txSubmissionSettingKeys settings // logic.V2;
+        };
+      })
+      else configuration;
 
   # Envelope annotations, lifted out of the config body.  Since 2.0.0.0 the
   # schema's top level is exactly these, the body having moved under
@@ -309,7 +341,7 @@ let
   # Schema.hs.  The schema only constrains it to `minimum: 1`, so read it from
   # the source; `mkConfigDrift` in default.nix fails the build if this and the
   # pin disagree.
-  formatVersion = 2;
+  formatVersion = 4;
 
   # The annotation `migrate` stamps.  Emitting it is what makes a config
   # canonical: cardano-config warns `MigratedToCurrentFormat` whenever migrate
@@ -334,7 +366,12 @@ let
   placeKey = body: key:
     let
       value = body.${key};
-      nestAs = section: targetKey: {${section} = {${targetKey} = value;};};
+      # A section owns the whole value, even when it is an object. Drop
+      # its flat duplicate before folding, regardless of key order.
+      nestAs = section: targetKey:
+        optionalAttrs (!(body ? ${section}.${targetKey})) {
+          ${section} = {${targetKey} = value;};
+        };
       nest = section: nestAs section key;
     in
       if elem key tracingObsoleteKeys then {}
@@ -342,46 +379,45 @@ let
       # The obsolete Byron software-version name is repurposed as the tracing
       # node name, since nothing else reads it.
       else if key == "ApplicationName" then nestAs "HermodTracing" "TraceOptionNodeName"
+      else if txSubmissionSettingKeys ? ${key} then nest "Network"
       else if propertyToSection ? ${key} then nest propertyToSection.${key}
       else {${key} = value;};
 
   mkEnvelope = nodeConfig:
     let
       renamed = renameLegacy nodeConfig;
-      body = removeAttrs renamed envelopeKeys;
-      regrouped = foldl' (acc: key: recursiveUpdate acc (placeKey body key)) {} (attrNames body);
-
-      # A caller may already write part of the config in envelope shape, which
-      # is where this is all going once POM is dropped.  Keep that body and
-      # regroup the flat siblings into it, rather than dropping it with the
-      # other envelope annotations; the enveloped value wins a collision, as
-      # upstream does.  `renameLegacy` has already recursed through it, so the
-      # renames and the scoped fixups apply at depth either way.
-      #
-      # A `Configuration` naming a file rather than holding one is rejected
-      # here, as upstream rejects a section that does, rather than failing
-      # inside `recursiveUpdate` against a value that is not a set.
-      #
-      # A body written against cardano-config before 2.0.0.0 still names its
-      # sections with the `Config` suffix, so rename them here, at the only
-      # level sections live at, before the regrouped flat keys merge in under
-      # the current names.
+      # Flat keys can occur both inside Configuration and beside it. Merge
+      # first so the inner value wins a duplicate and placeKey sees every
+      # explicit section before regrouping either set of flat keys.
       envelopeBody =
         if !(renamed ? Configuration)
         then {}
         else if isAttrs renamed.Configuration
-        then renameIn sectionRenames renamed.Configuration
+        then renamed.Configuration
         else throw ("cardanoLib: the node config's `Configuration` is a "
           + "${typeOf renamed.Configuration} rather than a configuration object."
           + "  It holds the configuration directly, so copy the contents of the"
           + " file it names in under it.");
 
-      configuration = recursiveUpdate regrouped envelopeBody;
+      siblings = removeAttrs renamed envelopeKeys;
+      rawBody = recursiveUpdate siblings envelopeBody;
+      # Check both spellings before renaming or nesting flat keys can hide a
+      # file reference. HermodTracing permits a path and is outside sections.
+      nonInlineSections = filter
+        (key: rawBody ? ${key} && !isAttrs rawBody.${key})
+        (sections ++ attrNames sectionRenames);
+      body =
+        if nonInlineSections != [] then
+          throw ("cardanoLib: expected inline configuration objects for "
+            + lib.concatStringsSep ", " nonInlineSections
+            + ". Copy any referenced file contents into their sections.")
+        else renameIn sectionRenames rawBody;
+      configuration = foldl' (acc: key: recursiveUpdate acc (placeKey body key)) {} (attrNames body);
     in
       {
         "$schema" = schemaUrl;
         Version = formatVersion;
-        Configuration = configuration;
+        Configuration = foldTxSubmissionSettings configuration;
       }
       # Carried through when present, never invented.  Sits beside `Version`
       # rather than in a section so an SPO sees a too-old node immediately.
@@ -456,6 +492,7 @@ let
     tracingKeys = strings migrateHs "tracingLegacyKeys";
     tracingObsoleteKeys = strings migrateHs "tracingObsoleteKeys";
     renamedKeys = renames migrateHs "renamedFields";
+    txSubmissionSettingKeys = renames migrateHs "txSubmissionSettingKeys";
     acceptedConnectionsLimitKeys = renames migrateHs "acceptedConnectionsLimitFields";
     snapshotRenamedKeys = renames migrateHs "snapshotOptionFields";
     sectionRenames = renames migrateHs "sectionRenames";
@@ -468,14 +505,15 @@ let
   driftPairs = {
     inherit removedKeys tracingKeys tracingObsoleteKeys renamedKeys snapshotRenamedKeys
       snapshotFlatKeys sectionRenames mempoolCapacityOverrideKeys
-      acceptedConnectionsLimitKeys formatVersion;
+      acceptedConnectionsLimitKeys txSubmissionSettingKeys formatVersion;
   };
 
   # Every key cardano-config resolves out of a legacy config.  A key outside this
   # set is either one of `removedKeys`, which migrate silently drops, or an
   # unrecognised key, which it keeps and warns about on every parse.  Both are
   # worth catching, so neither is included here.
-  recognisedKeys = attrNames propertyToSection ++ tracingKeys ++ envelopeKeys;
+  recognisedKeys = attrNames propertyToSection ++ attrNames txSubmissionSettingKeys
+    ++ tracingKeys ++ envelopeKeys;
 
   # Top-level keys of a legacy node config that cardano-config would not resolve.
   # `allowed` carries the ones a caller keeps on purpose.

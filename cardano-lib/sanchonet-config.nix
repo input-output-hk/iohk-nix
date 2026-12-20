@@ -15,7 +15,7 @@
   AlonzoGenesisFile = ./sanchonet + "/alonzo-genesis.json";
   AlonzoGenesisHash = "8bedcaea62107d8a79ed5293b0027b3f8706a4bc2422f33380cb1fd01c6fa6ec";
   DijkstraGenesisFile = ./sanchonet + "/dijkstra-genesis.json";
-  DijkstraGenesisHash = "c5a3556eecdaefbb4718e6002163237bc9bf1cd2e1fec6efd42b71d959f42ae3";
+  DijkstraGenesisHash = "6ca703ea3d737b6d34e62745ae72d42e9f909ece22b805b5bc70119a00e31fae";
 
   ### Core protocol parameters #####
 

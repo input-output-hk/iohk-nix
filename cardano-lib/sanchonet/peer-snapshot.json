@@ -2,13 +2,13 @@
   "NetworkMagic": 4,
   "NodeToClientVersion": 23,
   "Point": {
-    "blockPointHash": "d1591fa04b732b1c1f6e87b00e2badbbc7b462b89026bc45e3b10558f674ee64",
-    "blockPointSlot": 105581104
+    "blockPointHash": "61e67c59a1f9061310527f2573a9d9fc80295e91541a39a145d46471a72af7c4",
+    "blockPointSlot": 110473397
   },
   "bigLedgerPools": [
     {
-      "accumulatedStake": 0.1461254740479081,
-      "relativeStake": 0.1461254740479081,
+      "accumulatedStake": 0.16935098023463943,
+      "relativeStake": 0.16935098023463943,
       "relays": [
         {
           "address": "sancho-testnet.able-pool.io",
@@ -17,8 +17,8 @@
       ]
     },
     {
-      "accumulatedStake": 0.2856832481752191,
-      "relativeStake": 0.139557774127311,
+      "accumulatedStake": 0.3308851739037235,
+      "relativeStake": 0.1615341936690841,
       "relays": [
         {
           "address": "sanchonet-node.play.dev.cardano.org",
@@ -27,8 +27,8 @@
       ]
     },
     {
-      "accumulatedStake": 0.4245786407401205,
-      "relativeStake": 0.1388953925649014,
+      "accumulatedStake": 0.4919900970712224,
+      "relativeStake": 0.16110492316749886,
       "relays": [
         {
           "address": "35.203.93.134",
@@ -37,18 +37,8 @@
       ]
     },
     {
-      "accumulatedStake": 0.5606689647444967,
-      "relativeStake": 0.13609032400437615,
-      "relays": [
-        {
-          "address": "64.23.159.5",
-          "port": 4000
-        }
-      ]
-    },
-    {
-      "accumulatedStake": 0.6830758634472065,
-      "relativeStake": 0.12240689870270982,
+      "accumulatedStake": 0.632620107531511,
+      "relativeStake": 0.14063001046028856,
       "relays": [
         {
           "address": "test.stakepool.at",
@@ -57,8 +47,8 @@
       ]
     },
     {
-      "accumulatedStake": 0.7971893220339001,
-      "relativeStake": 0.11411345858669361,
+      "accumulatedStake": 0.7653221707636516,
+      "relativeStake": 0.13270206323214068,
       "relays": [
         {
           "address": "relay.hephy.io",
@@ -67,8 +57,8 @@
       ]
     },
     {
-      "accumulatedStake": 0.8532743826934904,
-      "relativeStake": 0.05608506065959038,
+      "accumulatedStake": 0.8305631359261629,
+      "relativeStake": 0.06524096516251125,
       "relays": [
         {
           "address": "node1.cardano.gratis",
@@ -85,12 +75,26 @@
       ]
     },
     {
-      "accumulatedStake": 0.9065788151709904,
-      "relativeStake": 0.053304432477499955,
+      "accumulatedStake": 0.8925342555295354,
+      "relativeStake": 0.06197111960337252,
       "relays": [
         {
           "address": "sanchonet.happystaking.io",
           "port": 3004
+        }
+      ]
+    },
+    {
+      "accumulatedStake": 0.9245489517671894,
+      "relativeStake": 0.03201469623765404,
+      "relays": [
+        {
+          "address": "cf1r1.sanchonet.pool.cardanofoundation.org",
+          "port": 30004
+        },
+        {
+          "address": "cf1r2.sanchonet.pool.cardanofoundation.org",
+          "port": 30004
         }
       ]
     }
