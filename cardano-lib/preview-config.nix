@@ -15,7 +15,7 @@
   AlonzoGenesisFile = ./preview + "/alonzo-genesis.json";
   AlonzoGenesisHash = "7e94a15f55d1e82d10f09203fa1d40f8eede58fd8066542cf6566008068ed874";
   DijkstraGenesisFile = ./preview + "/dijkstra-genesis.json";
-  DijkstraGenesisHash = "3ebc85669c075f3ccd605e671ae13fc61df5ce20f4e22d6ee51e792f6ba87b99";
+  DijkstraGenesisHash = "1e41290dbbd359072138b0a81ab96aa56b200f0afdec828684bebe9e7ca84187";
   CheckpointsFile = ./preview + "/checkpoints.json";
   CheckpointsFileHash = "bb5056ff1ced9d68dd99720695789664f6bf6f0cb02a4010df09b813e225ac51";
 

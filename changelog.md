@@ -11,7 +11,11 @@ version. There may have been changes which could break your build.
 
   * The new mainnet, preprod and preview Dijkstra genesis files use the
     [M0 scaling parameters](https://leios.cardano-scaling.org/docs/parameter-graduation/).
-    The provisional Peras parameters follow
+    The 600-seat Leios committee limits vote traffic while covering roughly
+    [95% of mainnet active stake](https://github.com/input-output-hk/ouroboros-leios/blob/950536a3317be6a1d041df5fa345673b69d78aaa/docs/leios-design/README.md#L1203-L1213)
+    in the sampled distribution. The quorum threshold remains 75%.
+
+  * The provisional Peras parameters follow
     [cardano-ledger’s Dijkstra genesis example](https://github.com/IntersectMBO/cardano-ledger/blob/ed210768ede6fe807a3f0338b6c223ae9f44029a/eras/dijkstra/impl/testlib/Test/Cardano/Ledger/Dijkstra/Examples.hs#L207-L213)
     with one exception. We set `perasBootstrapRound` to `null` instead
     of `0` to leave the bootstrap round unscheduled.

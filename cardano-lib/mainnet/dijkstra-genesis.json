@@ -1,6 +1,6 @@
 {
   "leiosAnnouncementPeriodLength": 1000,
-  "leiosCommitteeSize": 900,
+  "leiosCommitteeSize": 600,
   "leiosDiffusionPeriodLength": 7000,
   "leiosQuorumStakeThreshold": 0.75,
   "leiosVotePeriodLength": 4000,
