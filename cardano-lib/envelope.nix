@@ -332,6 +332,24 @@ let
       })
       else configuration;
 
+  # Format 5 moves the Dijkstra genesis out of Testing. After regrouping,
+  # even one key in Protocol takes precedence over the entire old pair.
+  # Mixing a file from one section with a hash from another is unsafe.
+  dijkstraGenesisKeys = ["DijkstraGenesisFile" "DijkstraGenesisHash"];
+  moveDijkstraGenesis = configuration:
+    let
+      testing = configuration.Testing or {};
+      protocol = configuration.Protocol or {};
+      moved = lib.filterAttrs (k: _: elem k dijkstraGenesisKeys) testing;
+      rest = removeAttrs testing dijkstraGenesisKeys;
+    in
+      if moved == {} then configuration
+      else removeAttrs configuration ["Testing"]
+        // optionalAttrs (rest != {}) {Testing = rest;}
+        // optionalAttrs (!(builtins.any (k: protocol ? ${k}) dijkstraGenesisKeys)) {
+          Protocol = protocol // moved;
+        };
+
   # Envelope annotations, lifted out of the config body.  Since 2.0.0.0 the
   # schema's top level is exactly these, the body having moved under
   # `Configuration`, so they are read off directly.
@@ -341,7 +359,7 @@ let
   # Schema.hs.  The schema only constrains it to `minimum: 1`, so read it from
   # the source; `mkConfigDrift` in default.nix fails the build if this and the
   # pin disagree.
-  formatVersion = 4;
+  formatVersion = 5;
 
   # The annotation `migrate` stamps.  Emitting it is what makes a config
   # canonical: cardano-config warns `MigratedToCurrentFormat` whenever migrate
@@ -417,7 +435,7 @@ let
       {
         "$schema" = schemaUrl;
         Version = formatVersion;
-        Configuration = foldTxSubmissionSettings configuration;
+        Configuration = moveDijkstraGenesis (foldTxSubmissionSettings configuration);
       }
       # Carried through when present, never invented.  Sits beside `Version`
       # rather than in a section so an SPO sees a too-old node immediately.
@@ -493,6 +511,7 @@ let
     tracingObsoleteKeys = strings migrateHs "tracingObsoleteKeys";
     renamedKeys = renames migrateHs "renamedFields";
     txSubmissionSettingKeys = renames migrateHs "txSubmissionSettingKeys";
+    dijkstraGenesisKeys = strings migrateHs "dijkstraGenesisKeys";
     acceptedConnectionsLimitKeys = renames migrateHs "acceptedConnectionsLimitFields";
     snapshotRenamedKeys = renames migrateHs "snapshotOptionFields";
     sectionRenames = renames migrateHs "sectionRenames";
@@ -505,7 +524,7 @@ let
   driftPairs = {
     inherit removedKeys tracingKeys tracingObsoleteKeys renamedKeys snapshotRenamedKeys
       snapshotFlatKeys sectionRenames mempoolCapacityOverrideKeys
-      acceptedConnectionsLimitKeys txSubmissionSettingKeys formatVersion;
+      acceptedConnectionsLimitKeys txSubmissionSettingKeys dijkstraGenesisKeys formatVersion;
   };
 
   # Every key cardano-config resolves out of a legacy config.  A key outside this
