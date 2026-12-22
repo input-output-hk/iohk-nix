@@ -9,7 +9,9 @@ version. There may have been changes which could break your build.
     genesis alongside each config. Node 11.3 cannot read format 5.
     Leios and the existing Dijkstra network retain their legacy configs.
 
-  * The new mainnet, preprod and preview Dijkstra genesis files use the
+  * Mainnet, preprod, preview and Sanchonet share the same provisional
+    Dijkstra genesis. Replace Sanchonet's previous file and hash together.
+    All four networks use the
     [M0 scaling parameters](https://leios.cardano-scaling.org/docs/parameter-graduation/).
     The 600-seat Leios committee limits vote traffic while covering roughly
     [95% of mainnet active stake](https://github.com/input-output-hk/ouroboros-leios/blob/950536a3317be6a1d041df5fa345673b69d78aaa/docs/leios-design/README.md#L1203-L1213)
