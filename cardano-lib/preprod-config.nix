@@ -14,6 +14,8 @@
   ShelleyGenesisHash = "162d29c4e1cf6b8a84f2d692e67a3ac6bc7851bc3e6e4afe64d15778bed8bd86";
   AlonzoGenesisFile = ./preprod + "/alonzo-genesis.json";
   AlonzoGenesisHash = "7e94a15f55d1e82d10f09203fa1d40f8eede58fd8066542cf6566008068ed874";
+  DijkstraGenesisFile = ./preprod + "/dijkstra-genesis.json";
+  DijkstraGenesisHash = "079b78337d60d2a6b384fda58d1a5bf30582996ffb1f40b75a9d346b6ce654b2";
 
   ##### Core protocol parameters #####
 

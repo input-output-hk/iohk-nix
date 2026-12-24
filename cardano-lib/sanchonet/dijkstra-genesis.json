@@ -1,26 +1,12 @@
 {
-  "leiosAnnouncementPeriodLength": 1000,
-  "leiosCommitteeSize": 900,
-  "leiosDiffusionPeriodLength": 7000,
-  "leiosQuorumStakeThreshold": 0.75,
-  "leiosVotePeriodLength": 4000,
-  "maxEndorserBlockExecutionUnits": {
-    "memory": 310000000,
-    "steps": 100000000000
-  },
-  "maxEndorserBlockReferencesSize": 100000,
-  "maxEndorserBlockTxsSize": 1000000,
-  "maxPledgeLeverage": null,
   "maxRefScriptSizePerBlock": 1048576,
-  "maxRefScriptSizePerEndorserBlock": 4000000,
   "maxRefScriptSizePerTx": 204800,
+  "refScriptCostStride": 25600,
+  "refScriptCostMultiplier": 1.2,
+  "refInputsCostPerMultiAssetByte": 0,
+  "refInputsCostPerDatumByte": 0,
+  "maxPledgeLeverage": null,
   "minPoolMargin": 0.015,
-  "perasBootstrapRound": 0,
-  "perasCertBoost": 15,
-  "perasHealingFactor": 0.5,
-  "perasMinCandidateBlockAge": 90,
-  "perasQuorumThresholdSafetyMargin": 0.05,
-  "perasTargetCommitteeSize": 800,
   "plutusV4CostModel": [
     100788, 420, 1, 1, 1000, 173, 0, 1, 1000, 59957, 4, 1, 11183, 32, 201305,
     8356, 4, 16000, 100, 16000, 100, 16000, 100, 16000, 100, 16000, 100, 16000,
@@ -51,8 +37,22 @@
     14, 29, 326163, 12304, 2, 4, 3, 129043, 10, 930912, 13220, 4, 3, 335279,
     57077, 32, 32, 345402, 57932, 32, 36
   ],
-  "refInputsCostPerDatumByte": 0,
-  "refInputsCostPerMultiAssetByte": 0,
-  "refScriptCostMultiplier": 1.2,
-  "refScriptCostStride": 25600
+  "leiosAnnouncementPeriodLength": 1000,
+  "leiosVotePeriodLength": 4000,
+  "leiosDiffusionPeriodLength": 7000,
+  "leiosCommitteeSize": 600,
+  "leiosQuorumStakeThreshold": 0.75,
+  "maxEndorserBlockReferencesSize": 40000,
+  "maxEndorserBlockTxsSize": 260000,
+  "maxEndorserBlockExecutionUnits": {
+    "memory": 720000000,
+    "steps": 200000000000
+  },
+  "maxRefScriptSizePerEndorserBlock": 4000000,
+  "perasMinCandidateBlockAge": 90,
+  "perasHealingFactor": 0.5,
+  "perasCertBoost": 15,
+  "perasTargetCommitteeSize": 800,
+  "perasBootstrapRound": null,
+  "perasQuorumThresholdSafetyMargin": 0.05
 }

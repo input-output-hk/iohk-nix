@@ -3,6 +3,31 @@
 Please read these notes when updating your project's `iohk-nix`
 version. There may have been changes which could break your build.
 
+## 2026-12-21
+  * Mainnet, preprod, preview and Sanchonet now publish cardano-config
+    format 5 with `MinNodeVersion` set to `12.0.0`. Deploy the Dijkstra
+    genesis alongside each config. Node 11.3 cannot read format 5.
+    Leios and the existing Dijkstra network retain their legacy configs.
+
+  * Mainnet, preprod, preview and Sanchonet share the same provisional
+    Dijkstra genesis. Replace Sanchonet's previous file and hash together.
+    All four networks use the
+    [M0 scaling parameters](https://leios.cardano-scaling.org/docs/parameter-graduation/).
+    The 600-seat Leios committee limits vote traffic while covering roughly
+    [95% of mainnet active stake](https://github.com/input-output-hk/ouroboros-leios/blob/950536a3317be6a1d041df5fa345673b69d78aaa/docs/leios-design/README.md#L1203-L1213)
+    in the sampled distribution. The quorum threshold remains 75%.
+
+  * The provisional Peras parameters follow
+    [cardano-ledger’s Dijkstra genesis example](https://github.com/IntersectMBO/cardano-ledger/blob/ed210768ede6fe807a3f0338b6c223ae9f44029a/eras/dijkstra/impl/testlib/Test/Cardano/Ledger/Dijkstra/Examples.hs#L207-L213)
+    with one exception. We set `perasBootstrapRound` to `null` instead
+    of `0` to leave the bootstrap round unscheduled.
+    Confirm the provisional genesis values and hashes before release.
+
+  * `mkEnvelope` moves the Dijkstra genesis file and hash from `Testing`
+    to `Protocol`. If `Protocol` already specifies either key, it takes
+    precedence for the pair. Both keys are required even with experimental
+    hard forks disabled.
+
 ## 2026-12-17
   * Mainnet, preprod, preview and Sanchonet now publish cardano-config
     format 4 with `MinNodeVersion` set to `11.3.0`. Node 11.2 rejects

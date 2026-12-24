@@ -123,6 +123,9 @@ let
     };
 
   defaultLogConfig = import ./generic-log-config.nix;
+  logConfigWithoutLeios = defaultLogConfig // {
+    TraceOptions = filterAttrs (ns: _: !(lib.hasPrefix "Leios" ns)) defaultLogConfig.TraceOptions;
+  };
   defaultExplorerLogConfig = import ./explorer-log-config.nix;
   defaultSubmitApiConfig = import ./generic-submit-api-config.nix;
   defaultTracerConfig = import ./generic-tracer-config.nix;
@@ -166,10 +169,10 @@ let
         relays: [[{ host: ${relay} }]]
     '';
 
-  # Node 11.2 rejects format 4 envelopes. Networks on a separate node
+  # Node 11.3 rejects format 5 envelopes. Networks on a separate node
   # release, such as the Leios prototype, set their own minimum below.
   minNodeVersion = {
-    MinNodeVersion = "11.3.0";
+    MinNodeVersion = "12.0.0";
   };
 
   environments =
@@ -178,8 +181,11 @@ let
         name: env:
         {
           inherit name;
-          # default derived configs:
-          nodeConfig = recursiveUpdate defaultLogConfig env.networkConfig;
+          # Dijkstra runs 11.2 until its respin and lacks these namespaces.
+          # The Leios prototype supplies its own tracing settings.
+          nodeConfig = recursiveUpdate
+            (if builtins.elem name [ "dijkstra" "leios" ] then logConfigWithoutLeios else defaultLogConfig)
+            env.networkConfig;
 
           # The same config in the cardano-config envelope.
           nodeConfigEnveloped = envelope.mkEnvelope environments.${name}.nodeConfig;
@@ -334,8 +340,8 @@ let
             }
           ];
           edgePort = 3001;
-          # The running network needs the 11.2 ledger and cannot use a v4
-          # envelope. Remove both overrides with the 11.3 genesis respin.
+          # The running network needs the 11.2 ledger and legacy config.
+          # Remove both overrides when the network respins.
           networkConfig = import ./dijkstra-config.nix // {
             MinNodeVersion = "11.2.0";
           };
@@ -598,6 +604,28 @@ let
       HermodTracing.TraceOptions."".detail = "DNormal";
     };
     tracing-file.Configuration.HermodTracing = "tracing.json";
+    dijkstra-from-testing = {
+      Version = 4;
+      Configuration.Testing = {
+        DijkstraGenesisFile = "dijkstra-genesis.json";
+        DijkstraGenesisHash = "old-hash";
+      };
+    };
+    dijkstra-keep-testing.Configuration = {
+      Protocol.RequiresNetworkMagic = "RequiresMagic";
+      Testing = {
+        DijkstraGenesisFile = "dijkstra-genesis.json";
+        ExperimentalHardForksEnabled = false;
+      };
+    };
+    # A partial override must never borrow the other section's hash.
+    dijkstra-protocol-wins.Configuration = {
+      Protocol.DijkstraGenesisFile = "new.json";
+      Testing = {
+        DijkstraGenesisFile = "old.json";
+        DijkstraGenesisHash = "old-hash";
+      };
+    };
     v3-options = {
       PreparedForging = false;
       PerasEnabled = true;
