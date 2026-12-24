@@ -86,6 +86,13 @@
     "Resources".severity = "Silence";
     "Startup.DiffusionInit".severity = "Info";
 
+    # Keep routine peer responses and periodic database statistics off stdout.
+    "Leios".severity = "Info";
+    "LeiosDB".severity = "Info";
+    "LeiosDB.Stats".severity = "Notice";
+    "LeiosFetch".severity = "Info";
+    "LeiosFetch.Server".severity = "Notice";
+
     # A frequency limit for the number of messages per second may also be
     # provided for any tracer.
     "BlockFetch.Client.CompletedBlockFetch".maxFrequency = 2.0;

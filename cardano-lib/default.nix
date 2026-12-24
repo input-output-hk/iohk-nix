@@ -123,6 +123,9 @@ let
     };
 
   defaultLogConfig = import ./generic-log-config.nix;
+  logConfigWithoutLeios = defaultLogConfig // {
+    TraceOptions = filterAttrs (ns: _: !(lib.hasPrefix "Leios" ns)) defaultLogConfig.TraceOptions;
+  };
   defaultExplorerLogConfig = import ./explorer-log-config.nix;
   defaultSubmitApiConfig = import ./generic-submit-api-config.nix;
   defaultTracerConfig = import ./generic-tracer-config.nix;
@@ -178,8 +181,11 @@ let
         name: env:
         {
           inherit name;
-          # default derived configs:
-          nodeConfig = recursiveUpdate defaultLogConfig env.networkConfig;
+          # Dijkstra runs 11.2 until its respin and lacks these namespaces.
+          # The Leios prototype supplies its own tracing settings.
+          nodeConfig = recursiveUpdate
+            (if builtins.elem name [ "dijkstra" "leios" ] then logConfigWithoutLeios else defaultLogConfig)
+            env.networkConfig;
 
           # The same config in the cardano-config envelope.
           nodeConfigEnveloped = envelope.mkEnvelope environments.${name}.nodeConfig;
