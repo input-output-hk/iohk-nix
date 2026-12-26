@@ -5,9 +5,9 @@ version. There may have been changes which could break your build.
 
 ## 2026-12-26
   * Correct `minPoolMargin` from `0.015` to `0` in the Dijkstra genesis
-    for mainnet, preprod, preview and Sanchonet. Before the protocol
-    version 12 hard fork, deploy the updated genesis file alongside a
-    node configuration with the matching `DijkstraGenesisHash`.
+    for mainnet, preprod, preview, Sanchonet and the testnet template.
+    Before the protocol version 12 hard fork, deploy the updated genesis
+    file alongside a node configuration with the matching `DijkstraGenesisHash`.
 
 ## 2026-12-21
   * Mainnet, preprod, preview and Sanchonet now publish cardano-config
